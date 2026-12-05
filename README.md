@@ -46,6 +46,36 @@ This repository helps organizations map and mitigate **"Harvest Now, Decrypt Lat
 
 ```bash
 # Clone the repository
+
+
+Step 1: Auditing Your Legacy System
+Before migrating, run the utility with your target website/internal server to examine the legacy posture:
+
+Bash
+python3 pqc_migrator.py --host yourlegacywebsite.com --port 443 --output ./upgrade_configs
+The console output displays any legacy parameters, connection configurations, and highlights: Harvest Now, Decrypt Later vulnerability present: No hybrid quantum-safe key exchange detected.
+
+Step 2: Activating the Migration Blueprints
+Navigate into the generated ./upgrade_configs directory to find:
+
+nginx-pqc-ssl.conf: Includes configurations mapped to standard TLSv1.3 using hybrid PQ algorithms x25519_mlkem768:secp256r1_mlkem768 for standard high-security routing.
+
+migration_upgrade.sh: Builds local container packages running Nginx (Open Quantum Safe modules) directly to start forwarding old client traffic.
+
+Run the generated upgrade bash helper on your destination deployment node:
+
+Bash
+chmod +x ./upgrade_configs/migration_upgrade.sh
+./upgrade_configs/migration_upgrade.sh
+Step 3: Test Post-Quantum Connection
+To verify a server supports the requested Quantum algorithms, attempt to query the proxy with an experimental openssl build (from Open Quantum Safe):
+
+Bash
+# Handshake verification using ML-KEM/Kyber Algorithm Handshake testing
+openssl s_client -connect yourdomain.com:443 -groups x25519_mlkem768
+```This script acts as the core of your PQC migration toolkit. Place it in a `/scripts` or `/src` folder, and update your repository's `.md` file with the accompanying steps to provide users with a complete, actionable roadmap for post-quantum migration.
+
+I have generated an image showing this auditor script in action during a migration workflow to help visualize this on your project page.
 git clone [https://github.com/JoaquinHernandez/legacy-to-quantum-ssl-migration.git](https://github.com/JoaquinHernandez/legacy-to-quantum-ssl-migration.git)
 cd legacy-to-quantum-ssl-migration
 
